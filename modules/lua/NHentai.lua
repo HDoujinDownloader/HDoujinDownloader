@@ -119,7 +119,7 @@ local function redirectToGalleryPage()
 	end
 
 	if not isempty(backToGalleryUrl) then
-		local src = http.Get(backToGalleryUrl)
+		local src = http:Get(backToGalleryUrl)
 
 		dom = Dom.New(src)
 	end
@@ -151,6 +151,8 @@ function Register()
 
 	module.Settings.AddCheck("Use pretty titles", false).WithToolTip("Use shorter titles with the artist, series, and language information removed.")
 	module.Settings.AddCheck("Scrape tag URLs", true).WithToolTip("Scrape galleries from tag/artist URLs and add them all to the download queue.")
+
+    global.SetCookie(module.Domain, 'age_verified', '1')
 end
 
 function GetInfo()
@@ -210,7 +212,7 @@ function GetPages()
 
 			pageInfo.Data["lazy"] = true
 
-			pages.Add(pageInfo)
+			pages:Add(pageInfo)
 		end
 	else
 		-- Convert the thumbnail URLs to full image URLs.
@@ -229,7 +231,7 @@ function GetPages()
 			-- We need to strip the extraneous file extension.
 			fullImageUrl = RegexReplace(fullImageUrl, "\\.(jpg|png|gif|webp)\\.webp$", ".$1")
 
-			pages.Add(fullImageUrl)
+			pages:Add(fullImageUrl)
 		end
 	end
 end
@@ -250,16 +252,16 @@ function Login()
 		http.Headers["Origin"] = "https://" .. module.Domain
 		http.Headers["Referer"] = "https://" .. module.Domain .. "/login/?next=/"
 
-		local dom = Dom.New(http.Get(loginUrl))
+		local dom = Dom.New(http:Get(loginUrl))
 
 		http.PostData.Add("username_or_email", username)
 		http.PostData.Add("password", password)
 		http.PostData.Add("csrfmiddlewaretoken", dom:SelectValue('//input[@name="csrfmiddlewaretoken"]/@value'))
 		http.PostData.Add("next", "/")
 
-		local response = http.PostResponse(loginUrl)
+		local response = http:PostResponse(loginUrl)
 
-		if not response.Cookies.Contains("sessionid") then
+		if not response.Cookies:Contains("sessionid") then
 			Fail(Error.LoginFailed)
 		end
 
